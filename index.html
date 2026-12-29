@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎄 Новорічне Бінго 3×3 🎅</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    background: linear-gradient(135deg, #0a1929 0%, #1a0f2e 50%, #2d0a0a 100%);
+    min-height: 100vh;
+    color: #fff;
+    overflow-x: hidden;
+    position: relative;
+    padding: 20px 10px;
+  }
+
+  .snowflake {
+    position: fixed;
+    top: -10vh;
+    color: #fff;
+    user-select: none;
+    pointer-events: none;
+    animation: fall linear infinite;
+    z-index: 1;
+    text-shadow: 0 0 5px rgba(255,255,255,0.6);
+  }
+
+  @keyframes fall {
+    0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(360deg); opacity: 0.3; }
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 10;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 30px;
+    padding: 20px;
+  }
+
+  h1 {
+    font-size: clamp(1.8rem, 5vw, 3rem);
+    color: #ffd700;
+    text-shadow:
+      0 0 10px #ff6b6b,
+      0 0 20px #ffd700,
+      2px 2px 4px rgba(0,0,0,0.8);
+    margin-bottom: 10px;
+    letter-spacing: 2px;
+  }
+
+  .subtitle {
+    font-size: 1.1rem;
+    color: #b8d4e3;
+    font-style: italic;
+    margin-bottom: 15px;
+  }
+
+  .seed-info {
+    font-size: 0.85rem;
+    color: #ffd700;
+    opacity: 0.7;
+    margin-bottom: 15px;
+  }
+
+  .controls {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 15px;
+  }
+
+  .btn {
+    background: linear-gradient(135deg, #c41e3a, #8b0000);
+    color: #ffd700;
+    border: 2px solid #ffd700;
+    padding: 10px 20px;
+    border-radius: 25px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: bold;
+    transition: all 0.3s;
+    box-shadow: 0 4px 10px rgba(255, 215, 0, 0.3);
+  }
+
+  .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(255, 215, 0, 0.5);
+  }
+
+  .bingo-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    padding: 20px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 20px;
+    border: 3px solid #ffd700;
+    box-shadow:
+      0 0 30px rgba(255, 215, 0, 0.3),
+      inset 0 0 20px rgba(255, 107, 107, 0.1);
+  }
+
+  .bingo-cell {
+    aspect-ratio: 1;
+    background: linear-gradient(135deg, #1a3a5c, #2d1b4e);
+    border: 2px solid #ffd700;
+    border-radius: 15px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 10px;
+    text-align: center;
+  }
+
+  .bingo-cell:hover {
+    transform: scale(1.03);
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.6);
+    border-color: #ff6b6b;
+  }
+
+  .bingo-cell.completed {
+    background: linear-gradient(135deg, #2d5016, #1a3a0a);
+    border-color: #90ee90;
+  }
+
+  .cell-content {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 10px;
+    transition: all 0.3s;
+  }
+
+  .cell-emoji {
+    font-size: clamp(1.5rem, 4vw, 2.5rem);
+    margin-bottom: 5px;
+  }
+
+  .cell-task {
+    font-size: clamp(0.7rem, 1.8vw, 0.95rem);
+    color: #fff;
+    font-weight: bold;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+    line-height: 1.2;
+  }
+
+  .cell-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 13px;
+  }
+
+  .cell-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+    padding: 8px;
+    color: #ffd700;
+    font-size: 0.75rem;
+    font-weight: bold;
+    text-align: center;
+  }
+
+  .checkmark {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: #90ee90;
+    color: #1a3a0a;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    font-weight: bold;
+    box-shadow: 0 0 10px rgba(144, 238, 144, 0.8);
+    animation: pop 0.5s ease;
+  }
+
+  @keyframes pop {
+    0% { transform: scale(0); }
+    70% { transform: scale(1.3); }
+    100% { transform: scale(1); }
+  }
+
+  .modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.9);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    backdrop-filter: blur(5px);
+  }
+
+  .modal.active { display: flex; }
+
+  .modal-content {
+    background: linear-gradient(135deg, #1a3a5c, #2d1b4e);
+    border: 3px solid #ffd700;
+    border-radius: 20px;
+    padding: 20px;
+    max-width: 500px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+    box-shadow: 0 0 40px rgba(255, 215, 0, 0.5);
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    border-bottom: 2px solid #ffd700;
+    padding-bottom: 10px;
+  }
+
+  .modal-title {
+    color: #ffd700;
+    font-size: 1.3rem;
+  }
+
+  .close-btn {
+    background: #c41e3a;
+    color: #fff;
+    border: none;
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1.2rem;
+    font-weight: bold;
+    transition: all 0.3s;
+  }
+
+  .close-btn:hover {
+    background: #ff6b6b;
+    transform: rotate(90deg);
+  }
+
+  .task-description {
+    background: rgba(255, 215, 0, 0.1);
+    border: 1px solid #ffd700;
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 15px;
+    text-align: center;
+    font-size: 1rem;
+  }
+
+  .camera-container {
+    position: relative;
+    width: 100%;
+    background: #000;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 15px;
+  }
+
+  #video, #preview {
+    width: 100%;
+    display: block;
+    border-radius: 10px;
+  }
+
+  #preview { display: none; }
+
+  .camera-buttons {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .camera-btn {
+    background: linear-gradient(135deg, #c41e3a, #8b0000);
+    color: #ffd700;
+    border: 2px solid #ffd700;
+    padding: 10px 18px;
+    border-radius: 25px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.3s;
+    font-size: 0.9rem;
+  }
+
+  .camera-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(255, 215, 0, 0.4);
+  }
+
+  .camera-btn.primary {
+    background: linear-gradient(135deg, #ffd700, #ff8c00);
+    color: #8b0000;
+  }
+
+  .camera-btn.success {
+    background: linear-gradient(135deg, #2d5016, #1a3a0a);
+    color: #90ee90;
+  }
+
+  #fileInput { display: none; }
+
+  .error-msg {
+    background: rgba(255, 107, 107, 0.2);
+    border: 1px solid #ff6b6b;
+    color: #ffb3b3;
+    padding: 10px;
+    border-radius: 10px;
+    text-align: center;
+    margin-top: 10px;
+    font-size: 0.9rem;
+  }
+
+  footer {
+    text-align: center;
+    margin-top: 30px;
+    color: #b8d4e3;
+    font-style: italic;
+    padding: 20px;
+  }
+
+  @media (max-width: 500px) {
+    .bingo-grid { gap: 10px; padding: 15px; }
+    .cell-emoji { font-size: 1.5rem; }
+    .cell-task { font-size: 0.7rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>🎄 Новорічне Бінго 🎅</h1>
+    <p class="subtitle">✨ 9 випадкових завдань із 60 — зроби селфі та збери картку! ✨</p>
+    <div class="seed-info" id="seedInfo">🎲 Набір завдань: #<span id="seedNumber">0</span></div>
+    <div class="controls">
+      <button class="btn" onclick="newBingo()">🎲 Нові завдання</button>
+      <button class="btn" onclick="resetBingo()">🔄 Очистити фото</button>
+    </div>
+  </header>
+
+  <div class="bingo-grid" id="bingoGrid"></div>
+
+  <footer>
+    🎁 З Новим Роком! Нехай 2027 буде щасливим! 🎁
+  </footer>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">📸 Зроби селфі!</div>
+      <button class="close-btn" onclick="closeModal()">×</button>
+    </div>
+    <div class="task-description" id="taskDescription"></div>
+    <div class="camera-container">
+      <video id="video" autoplay playsinline muted></video>
+      <img id="preview" alt="Попередній перегляд">
+    </div>
+    <div class="camera-buttons" id="cameraButtons">
+      <button class="camera-btn primary" id="captureBtn" onclick="capturePhoto()">📸 Зробити селфі</button>
+      <button class="camera-btn" onclick="document.getElementById('fileInput').click()">📁 Завантажити фото</button>
+      <input type="file" id="fileInput" accept="image/*" onchange="loadFile(event)">
+    </div>
+    <div class="camera-buttons" id="confirmButtons" style="display:none; margin-top: 10px;">
+      <button class="camera-btn success" onclick="confirmPhoto()">✅ Зберегти</button>
+      <button class="camera-btn" onclick="retakePhoto()">🔄 Переробити</button>
+    </div>
+    <div id="errorMsg"></div>
+  </div>
+</div>
+
+<canvas id="canvas" style="display:none;"></canvas>
+
+<script>
+  // 🎁 Великий пул новорічних завдань (60 штук!)
+  const ALL_TASKS = [
+    { emoji: "🎅", task: "Селфі з кимось у шапці Діда Мороза" },
+    { emoji: "🥗", task: "Селфі з тарілкою олів'є в руках" },
+    { emoji: "🎄", task: "Селфі під ялинкою (або обійми з нею)" },
+    { emoji: "🍊", task: "Селфі з мандаринкою в зубах" },
+    { emoji: "💡", task: "Селфі з гірляндою на голові" },
+    { emoji: "🥂", task: "Селфі з келихом шампанського" },
+    { emoji: "🎆", task: "Селфі з бенгальським вогнем" },
+    { emoji: "👨‍👩‍👧‍👦", task: "Селфі всією сім'єю разом" },
+    { emoji: "🎁", task: "Селфі з улюбленою новорічною іграшкою" },
+    { emoji: "🦌", task: "Селфі в образі оленя (з ріжками!)" },
+    { emoji: "⛄", task: "Селфі в образі сніговика (білий светр/шарф)" },
+    { emoji: "🧣", task: "Селфі в найсмішнішому светрі" },
+    { emoji: "🎩", task: "Селфі в цилиндрі або капелюсі" },
+    { emoji: "👑", task: "Селфі з короною на голові" },
+    { emoji: "🕶️", task: "Селфі в новорічних окулярах" },
+    { emoji: "🍾", task: "Селфі з відкритою пляшкою шампанського" },
+    { emoji: "🎈", task: "Селфі з кульками" },
+    { emoji: "🎊", task: "Селфі з конфеті в повітрі" },
+    { emoji: "🍰", task: "Селфі з шматком торта/тортика" },
+    { emoji: "🍫", task: "Селфі з новорічною цукеркою/шоколадкою" },
+    { emoji: "🍎", task: "Селфі з яблуком (як подарунок вчителю 😄)" },
+    { emoji: "🥟", task: "Селфі з вареником у роті" },
+    { emoji: "🍕", task: "Селфі з піцою на столі" },
+    { emoji: "🍷", task: "Селфі з келихом вина/соку" },
+    { emoji: "🧑‍🎄", task: "Селфі в костюмі Снігуроньки/ельфа" },
+    { emoji: "🎭", task: "Селфі з найсмішнішою гримасою" },
+    { emoji: "🤳", task: "Селфі з найстаршим членом родини" },
+    { emoji: "👶", task: "Селфі з наймолодшим членом родини" },
+    { emoji: "🐶", task: "Селфі з домашнім улюбленцем" },
+    { emoji: "🐱", task: "Селфі з котиком (або іграшковим)" },
+    { emoji: "💋", task: "Селфі з поцілунком у щічку" },
+    { emoji: "🤗", task: "Селфі в обіймах з кимось рідним" },
+    { emoji: "🙈", task: "Селфі із закритими очима/жмурки" },
+    { emoji: "😜", task: "Селфі з висунутим язиком" },
+    { emoji: "🤪", task: "Селфі з найбезглуздішою позі" },
+    { emoji: "💪", task: "Селфі, показуючи м'язи" },
+    { emoji: "🕺", task: "Селфі в танцювальній позі" },
+    { emoji: "🎤", task: "Селфі з мікрофоном (співаєш пісню!)" },
+    { emoji: "📺", task: "Селфі на фоні телевізора з фільмом" },
+    { emoji: "🎵", task: "Селфі під улюблену новорічну пісню" },
+    { emoji: "🎶", task: "Селфі з навушниками, слухаєш музику" },
+    { emoji: "🕰️", task: "Селфі рівно о 23:59 (або біля годинника)" },
+    { emoji: "🌟", task: "Селфі із зіркою на верхівці ялинки" },
+    { emoji: "🎀", task: "Селфі з бантиком на голові" },
+    { emoji: "🧤", task: "Селфі в рукавичках/варежках" },
+    { emoji: "🥶", task: "Селфі біля відкритого вікна/балкону" },
+    { emoji: "❄️", task: "Селфі зі сніжинкою (справжньою або вирізаною)" },
+    { emoji: "☃️", task: "Селфі зі сніговиком на вулиці" },
+    { emoji: "🛷", task: "Селфі на санках/ковзанах" },
+    { emoji: "🎿", task: "Селфі в лижному образі (навіть вдома)" },
+    { emoji: "🧦", task: "Селфі з різдвяною шкарпеткою" },
+    { emoji: "🪩", task: "Селфі під диско-кулею (або гірляндою)" },
+    { emoji: "🎇", task: "Селфі з бенгальським вогнем у темряві" },
+    { emoji: "🌃", task: "Селфі на фоні святкових вогнів міста" },
+    { emoji: "📸", task: "Селфі з телефоном у телефоні (мета-селфі!)" },
+    { emoji: "🪞", task: "Селфі в дзеркалі" },
+    { emoji: "🎪", task: "Селфі з мішурою на всьому тілі" },
+    { emoji: "🧚", task: "Селфі в образі феї/чарівника" },
+    { emoji: "🦃", task: "Селфі з індичкою/курочкою на столі" },
+    { emoji: "🥮", task: "Селфі з печивом/пряником у руках" },
+    { emoji: "🍬", task: "Селфі з цукеркою-льодяником" },
+    { emoji: "🎯", task: "Селфі з кимось, хто показує язик" },
+    { emoji: "🤝", task: "Селфі з рукостисканням (як угода року!)" },
+    { emoji: "🏆", task: "Селфі з кубком/призом (будь-яким!)" }
+  ];
+
+  const GRID_SIZE = 9;
+  let currentTasks = [];
+  let currentSeed = null;
+  let currentCellIndex = null;
+  let currentPhotoData = null;
+  let videoStream = null;
+
+  // 🎲 Простий генератор псевдовипадкових чисел (seeded)
+  function seededRandom(seed) {
+    let s = seed;
+    return function() {
+      s = (s * 9301 + 49297) % 233280;
+      return s / 233280;
+    };
+  }
+
+  // 🔀 Вибір 9 випадкових завдань з пулу
+  function pickRandomTasks(seed) {
+    const rand = seededRandom(seed);
+    const shuffled = [...ALL_TASKS].sort(() => rand() - 0.5);
+    return shuffled.slice(0, GRID_SIZE);
+  }
+
+  // Генерація seed на основі дати + випадковості
+  function generateSeed() {
+    return Math.floor(Math.random() * 1000000);
+  }
+
+  // Завантаження стану
+  function loadState() {
+    const saved = localStorage.getItem('bingoState_v2');
+    return saved ? JSON.parse(saved) : null;
+  }
+
+  function saveState(state) {
+    localStorage.setItem('bingoState_v2', JSON.stringify(state));
+  }
+
+  // Створення сітки
+  function createGrid() {
+    const grid = document.getElementById('bingoGrid');
+    const state = loadState();
+    grid.innerHTML = '';
+
+    // Якщо є збережений стан і seed співпадає — використовуємо його
+    if (state && state.seed === currentSeed) {
+      currentTasks = state.tasks;
+    } else {
+      // Новий seed — нові завдання
+      currentSeed = generateSeed();
+      currentTasks = pickRandomTasks(currentSeed);
+    }
+
+    document.getElementById('seedNumber').textContent = currentSeed;
+
+    // Зберігаємо поточний набір
+    saveState({ seed: currentSeed, tasks: currentTasks, photos: (state && state.seed === currentSeed) ? state.photos : {} });
+
+    const photos = (state && state.seed === currentSeed) ? state.photos : {};
+
+    currentTasks.forEach((task, index) => {
+      const cell = document.createElement('div');
+      cell.className = 'bingo-cell';
+      cell.dataset.index = index;
+
+      if (photos[index]) {
+        cell.classList.add('completed');
+        cell.innerHTML = `
+          <img src="${photos[index]}" class="cell-photo" alt="Селфі">
+          <div class="checkmark">✓</div>
+          <div class="cell-overlay">${task.emoji} ${task.task}</div>
+        `;
+      } else {
+        cell.innerHTML = `
+          <div class="cell-content">
+            <div class="cell-emoji">${task.emoji}</div>
+            <div class="cell-task">${task.task}</div>
+          </div>
+        `;
+      }
+      cell.onclick = () => openModal(index);
+      grid.appendChild(cell);
+    });
+  }
+
+  // Нові завдання (новий seed)
+  function newBingo() {
+    if (confirm('🎲 Згенерувати новий набір завдань? Поточні фото будуть збережені для цього набору.')) {
+      localStorage.removeItem('bingoState_v2');
+      currentSeed = generateSeed();
+      currentTasks = pickRandomTasks(currentSeed);
+      saveState({ seed: currentSeed, tasks: currentTasks, photos: {} });
+      createGrid();
+    }
+  }
+
+  // Очистити тільки фото (завдання залишаються)
+  function resetBingo() {
+    if (confirm('🧹 Очистити всі фото? Завдання залишаться тими ж.')) {
+      const state = loadState();
+      if (state) {
+        state.photos = {};
+        saveState(state);
+      }
+      createGrid();
+    }
+  }
+
+  // Відкриття модалки
+  async function openModal(index) {
+    currentCellIndex = index;
+    const task = currentTasks[index];
+    document.getElementById('modalTitle').textContent = `📸 Завдання ${index + 1}`;
+    document.getElementById('taskDescription').innerHTML = `
+      <strong>${task.emoji} ${task.task}</strong>
+    `;
+    document.getElementById('modal').classList.add('active');
+    document.getElementById('preview').style.display = 'none';
+    document.getElementById('video').style.display = 'block';
+    document.getElementById('cameraButtons').style.display = 'flex';
+    document.getElementById('confirmButtons').style.display = 'none';
+    document.getElementById('errorMsg').innerHTML = '';
+    currentPhotoData = null;
+
+    try {
+      videoStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'user' },
+        audio: false
+      });
+      document.getElementById('video').srcObject = videoStream;
+    } catch (err) {
+      document.getElementById('errorMsg').innerHTML = `
+        <div class="error-msg">
+          📷 Не вдалося отримати доступ до камери.<br>
+          Використайте кнопку "Завантажити фото" або дозвольте доступ у налаштуваннях браузера.
+        </div>
+      `;
+    }
+  }
+
+  function closeModal() {
+    document.getElementById('modal').classList.remove('active');
+    if (videoStream) {
+      videoStream.getTracks().forEach(track => track.stop());
+      videoStream = null;
+    }
+    currentCellIndex = null;
+    currentPhotoData = null;
+  }
+
+  function capturePhoto() {
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ctx = canvas.getContext('2d');
+    ctx.translate(canvas.width, 0);
+    ctx.scale(-1, 1);
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    currentPhotoData = canvas.toDataURL('image/jpeg', 0.85);
+
+    const preview = document.getElementById('preview');
+    preview.src = currentPhotoData;
+    preview.style.display = 'block';
+    video.style.display = 'none';
+    document.getElementById('cameraButtons').style.display = 'none';
+    document.getElementById('confirmButtons').style.display = 'flex';
+
+    if (videoStream) {
+      videoStream.getTracks().forEach(track => track.stop());
+      videoStream = null;
+    }
+  }
+
+  function loadFile(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      currentPhotoData = e.target.result;
+      const preview = document.getElementById('preview');
+      preview.src = currentPhotoData;
+      preview.style.display = 'block';
+      document.getElementById('video').style.display = 'none';
+      document.getElementById('cameraButtons').style.display = 'none';
+      document.getElementById('confirmButtons').style.display = 'flex';
+
+      if (videoStream) {
+        videoStream.getTracks().forEach(track => track.stop());
+        videoStream = null;
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function confirmPhoto() {
+    if (!currentPhotoData || currentCellIndex === null) return;
+    const state = loadState();
+    if (!state.photos) state.photos = {};
+    state.photos[currentCellIndex] = currentPhotoData;
+    saveState(state);
+    createGrid();
+    closeModal();
+  }
+
+  async function retakePhoto() {
+    document.getElementById('preview').style.display = 'none';
+    document.getElementById('video').style.display = 'block';
+    document.getElementById('cameraButtons').style.display = 'flex';
+    document.getElementById('confirmButtons').style.display = 'none';
+    currentPhotoData = null;
+
+    try {
+      videoStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'user' },
+        audio: false
+      });
+      document.getElementById('video').srcObject = videoStream;
+    } catch (err) {
+      document.getElementById('errorMsg').innerHTML = `
+        <div class="error-msg">📷 Помилка доступу до камери</div>
+      `;
+    }
+  }
+
+  function createSnowflakes() {
+    const symbols = ['❄', '❅', '❆', '✦', '✧'];
+    for (let i = 0; i < 30; i++) {
+      const snow = document.createElement('div');
+      snow.className = 'snowflake';
+      snow.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+      snow.style.left = Math.random() * 100 + 'vw';
+      snow.style.fontSize = (Math.random() * 20 + 10) + 'px';
+      snow.style.animationDuration = (Math.random() * 10 + 8) + 's';
+      snow.style.animationDelay = Math.random() * 10 + 's';
+      snow.style.opacity = Math.random() * 0.7 + 0.3;
+      document.body.appendChild(snow);
+    }
+  }
+
+  document.getElementById('modal').addEventListener('click', (e) => {
+    if (e.target.id === 'modal') closeModal();
+  });
+
+  // Ініціалізація
+  createGrid();
+  createSnowflakes();
+</script>
+
+</body>
+</html>
